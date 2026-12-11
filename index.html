@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>BREAK SHOT</title>
+  <style>
+    :root {
+      --bg-main: #12151c;
+      --bg-card: #1c212b;
+      --bg-input: #252c3a;
+      --text-main: #f3f5f8;
+      --text-muted: #9aa4b8;
+      --accent: #ff5a36;
+      --accent-hover: #ff7354;
+      --accent-sub: #38bdf8;
+      --border: #2e3748;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .app-container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.2rem;
+      border-left: 4px solid var(--accent-sub);
+      padding-left: 10px;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: var(--accent-sub);
+    }
+
+    section {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .setting-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .setting-row:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.95rem;
+      flex-wrap: wrap;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"] {
+      width: 160px;
+    }
+
+    input[type="number"]:focus,
+    input[type="text"]:focus,
+    select:focus {
+      outline: 2px solid var(--accent-sub);
+      border-color: transparent;
+    }
+
+    #player-inputs,
+    #round-player-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .player-card,
+    .round-player-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.05s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    #settle-round-btn {
+      background-color: var(--accent);
+      color: #fff;
+    }
+
+    #settle-round-btn:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+
+    #settle-round-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    #reset-game-btn {
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    #reset-game-btn:hover {
+      background-color: #323b4e;
+    }
+
+    #status-board ul {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+    }
+
+    #status-board li {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    #history-log {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    #history-log li {
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1>BREAK SHOT</h1>
+      <span class="subtitle">スコア＆飲酒量トラッカー</span>
+    </header>
+
+    <!-- 1. ゲーム初期設定エリア -->
+    <section id="setup-area">
+      <h2>ゲーム初期設定</h2>
+
+      <div class="setting-row">
+        <label for="total-rounds">
+          目標ラウンド数：
+          <input type="number" id="total-rounds" value="5" min="1" max="20"> ラウンド
+        </label>
+
+        <label for="base-drinks">
+          1ラウンド基準飲酒量：
+          <select id="base-drinks">
+            <option value="1" selected>1杯</option>
+            <option value="2">2杯</option>
+            <option value="3">3杯</option>
+          </select>
+        </label>
+
+        <label for="player-count">
+          参加人数（最大6人）：
+          <select id="player-count">
+            <option value="1" selected>1人</option>
+            <option value="2">2人</option>
+            <option value="3">3人</option>
+            <option value="4">4人</option>
+            <option value="5">5人</option>
+            <option value="6">6人</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <!-- 2. プレイヤーごとのマイドリンク設定 -->
+    <section id="players-setup">
+      <h2>プレイヤー設定（マイドリンク）</h2>
+      <div id="player-inputs"></div>
+    </section>
+
+    <!-- 3. ラウンド進行・精算エリア -->
+    <section id="round-area">
+      <h2>ラウンド進行（現在：<span id="current-round-label">1</span> / <span id="total-rounds-label">5</span> ラウンド）</h2>
+
+      <div class="setting-row">
+        <label for="break-value">
+          このラウンドのブレイク値（同卓最低値）：
+          <input type="number" id="break-value" value="10" min="1" step="0.1">
+        </label>
+      </div>
+
+      <div id="round-player-inputs"></div>
+
+      <div class="btn-group">
+        <button type="button" id="settle-round-btn">このラウンドを確定する</button>
+        <button type="button" id="reset-game-btn">リセット</button>
+      </div>
+    </section>
+
+    <!-- 4. 精算結果・ログ表示エリア -->
+    <section id="result-area">
+      <h2>精算結果・状態</h2>
+      <div id="status-board"></div>
+      <h3>ラウンド履歴</h3>
+      <ul id="history-log"></ul>
+    </section>
+  </div>
+
+  <script>
+    const BASE_PURE_ALCOHOL_ML = 350 * (3 / 100);
+
+    const totalRoundsInput = document.getElementById("total-rounds");
+    const baseDrinksSelect = document.getElementById("base-drinks");
+    const playerCountSelect = document.getElementById("player-count");
+    const playerInputsContainer = document.getElementById("player-inputs");
+    const roundPlayerInputsContainer = document.getElementById("round-player-inputs");
+    const breakValueInput = document.getElementById("break-value");
+    const currentRoundLabel = document.getElementById("current-round-label");
+    const totalRoundsLabel = document.getElementById("total-rounds-label");
+    const statusBoard = document.getElementById("status-board");
+    const historyLog = document.getElementById("history-log");
+    const settleRoundBtn = document.getElementById("settle-round-btn");
+    const resetGameBtn = document.getElementById("reset-game-btn");
+
+    let currentRound = 1;
+    let isFinished = false;
+    let playersState = [];
+
+    function createAbvOptions() {
+      let optionsHtml = "";
+      for (let abv = 0; abv <= 70; abv++) {
+        const selected = abv === 5 ? " selected" : "";
+        optionsHtml += `<option value="${abv}"${selected}>${abv}%</option>`;
+      }
+      return optionsHtml;
+    }
+
+    const abvOptionsHtml = createAbvOptions();
+
+    function getResolvedPlayerName(card, idx) {
+      const nameInput = card?.querySelector(".player-name");
+      const rawName = nameInput ? nameInput.value.trim() : "";
+      return rawName || `プレイヤー ${idx + 1}`;
+    }
+
+    function syncPlayerNames() {
+      const cards = playerInputsContainer.querySelectorAll(".player-card");
+      cards.forEach((card, idx) => {
+        const resolvedName = getResolvedPlayerName(card, idx);
+        const heading = card.querySelector("h3");
+        if (heading) {
+          heading.textContent = resolvedName;
+        }
+        const roundLabelSpan = roundPlayerInputsContainer.querySelector(`.round-player-name[data-player="${idx + 1}"]`);
+        if (roundLabelSpan) {
+          roundLabelSpan.textContent = resolvedName;
+        }
+        if (playersState[idx]) {
+          playersState[idx].name = resolvedName;
+        }
+      });
+      renderStatusBoard();
+    }
+
+    function getPlayerConfigs() {
+      const cards = playerInputsContainer.querySelectorAll(".player-card");
+      return Array.from(cards).map((card, idx) => {
+        const name = getResolvedPlayerName(card, idx);
+        const abv = Number(card.querySelector(".player-abv").value);
+        const volume = Math.max(1, Number(card.querySelector(".player-volume").value) || 350);
+        const myDrinkPureMl = volume * (abv / 100);
+        return {
+          name,
+          abv,
+          volume,
+          myDrinkPureMl
+        };
+      });
+    }
+
+    function renderRoundInputs() {
+      const cards = playerInputsContainer.querySelectorAll(".player-card");
+      const count = Number(playerCountSelect.value);
+      let html = "";
+      for (let i = 1; i <= count; i++) {
+        const displayName = getResolvedPlayerName(cards[i - 1], i - 1);
+        html += `
+          <div class="round-player-box">
+            <label>
+              <span class="round-player-name" data-player="${i}">${displayName}</span> 終了時酩酊値：
+              <input type="number" class="round-drunkenness" value="0" min="0" step="0.1">
+            </label>
+          </div>
+        `;
+      }
+      roundPlayerInputsContainer.innerHTML = html;
+    }
+
+    function renderStatusBoard() {
+      if (playersState.length === 0) {
+        statusBoard.innerHTML = "<p>まだ精算データがありません。</p>";
+        return;
+      }
+
+      let html = "<ul>";
+      for (const p of playersState) {
+        html += `
+          <li>
+            <strong>${p.name}</strong>（${p.abv}% / ${p.volume}ml）：
+            累計飲酒 <strong>${p.totalDrinks}杯</strong> ／
+            現在繰り越し <strong>${p.carryOver.toFixed(2)}杯</strong>
+          </li>
+        `;
+      }
+      html += "</ul>";
+      statusBoard.innerHTML = html;
+    }
+
+    function initPlayersState() {
+      const configs = getPlayerConfigs();
+      playersState = configs.map((cfg) => ({
+        ...cfg,
+        carryOver: 0,
+        totalDrinks: 0
+      }));
+      currentRound = 1;
+      isFinished = false;
+      currentRoundLabel.textContent = currentRound;
+      totalRoundsLabel.textContent = Math.max(1, Number(totalRoundsInput.value) || 5);
+      historyLog.innerHTML = "";
+      settleRoundBtn.disabled = false;
+      renderRoundInputs();
+      renderStatusBoard();
+    }
+
+    function renderPlayerSetup() {
+      const count = Number(playerCountSelect.value);
+      let html = "";
+
+      for (let i = 1; i <= count; i++) {
+        html += `
+          <div class="player-card" data-player="${i}">
+            <h3>プレイヤー ${i}</h3>
+            <label>
+              プレイヤー名：
+              <input type="text" class="player-name" placeholder="プレイヤー ${i}" maxlength="20">
+            </label>
+            <label>
+              アルコール度数：
+              <select class="player-abv">${abvOptionsHtml}</select>
+            </label>
+            <label>
+              ボトル容量（ml）：
+              <input type="number" class="player-volume" value="350" min="1" step="1"> ml
+            </label>
+          </div>
+        `;
+      }
+
+      playerInputsContainer.innerHTML = html;
+
+      playerInputsContainer.querySelectorAll(".player-name").forEach((input) => {
+        input.addEventListener("input", syncPlayerNames);
+      });
+
+      initPlayersState();
+    }
+
+    function settleRound() {
+      if (isFinished) return;
+      syncPlayerNames();
+
+      const totalRounds = Math.max(1, Number(totalRoundsInput.value) || 5);
+      const baseDrinks = Number(baseDrinksSelect.value) || 1;
+      const breakValue = Number(breakValueInput.value);
+
+      if (!breakValue || breakValue <= 0) {
+        alert("ブレイク値は0より大きい数値を入力してください。");
+        return;
+      }
+
+      const drunkennessInputs = roundPlayerInputsContainer.querySelectorAll(".round-drunkenness");
+      const isFinalRound = currentRound >= totalRounds;
+      const roundSummary = [];
+      const roundStandardPureMl = BASE_PURE_ALCOHOL_ML * baseDrinks;
+
+      playersState.forEach((p, idx) => {
+        const drunkenness = Math.max(0, Number(drunkennessInputs[idx]?.value) || 0);
+        const generatedPureMl = roundStandardPureMl * (drunkenness / breakValue);
+        const generatedDrinks = p.myDrinkPureMl > 0 ? (generatedPureMl / p.myDrinkPureMl) : 0;
+        const combined = p.carryOver + generatedDrinks;
+
+        let drinkNow = 0;
+        let nextCarry = 0;
+
+        if (isFinalRound) {
+          const whole = Math.floor(combined);
+          const fraction = combined - whole;
+          drinkNow = whole + (fraction >= 0.5 ? 1 : 0);
+          nextCarry = 0;
+        } else {
+          drinkNow = Math.floor(combined);
+          nextCarry = combined - drinkNow;
+        }
+
+        p.totalDrinks += drinkNow;
+        p.carryOver = nextCarry;
+
+        roundSummary.push(`${p.name}: 今すぐ${drinkNow}杯（繰越${nextCarry.toFixed(2)}）`);
+      });
+
+      const li = document.createElement("li");
+      li.textContent = `R${currentRound}${isFinalRound ? " [最終]" : ""}（ブレイク:${breakValue}）→ ${roundSummary.join(" / ")}`;
+      historyLog.appendChild(li);
+
+      renderStatusBoard();
+
+      if (isFinalRound) {
+        isFinished = true;
+        settleRoundBtn.disabled = true;
+        alert("全ラウンドの精算が完了しました！");
+      } else {
+        currentRound += 1;
+        currentRoundLabel.textContent = currentRound;
+        totalRoundsLabel.textContent = totalRounds;
+      }
+    }
+
+    playerCountSelect.addEventListener("change", renderPlayerSetup);
+    totalRoundsInput.addEventListener("change", () => {
+      totalRoundsLabel.textContent = Math.max(1, Number(totalRoundsInput.value) || 5);
+    });
+    settleRoundBtn.addEventListener("click", settleRound);
+    resetGameBtn.addEventListener("click", initPlayersState);
+
+    renderPlayerSetup();
+  </script>
+</body>
+</html>
